@@ -18,5 +18,15 @@ class RuntimeTests(unittest.TestCase):
     def test_loop_and_condition(self):
         source = "let n = 0\nwhile n < 3 {\n print(n)\n n = n + 1\n}\nif n == 3 {\n print(true)\n}"
         self.assertEqual(self.execute(source), ["0", "1", "2", "true"])
+    def test_arrays_and_indexing(self):
+        self.assertEqual(self.execute('let xs = [4, 8, 12]\nprint(xs[1])\nprint(len(xs))'), ["8", "3"])
+    def test_for_and_range(self):
+        self.assertEqual(self.execute('for n in range(1, 4) {\n print(n)\n}'), ["1", "2", "3"])
+    def test_array_append(self):
+        self.assertEqual(self.execute('let xs = []\nappend(xs, "x")\nprint(xs)'), ["[x]"])
+    def test_unicode_identifier(self):
+        self.assertEqual(self.execute('let رسالة = "أهلاً"\nprint(رسالة)'), ["أهلاً"])
+    def test_index_error(self):
+        with self.assertRaises(RuntimeErrorEmp): self.execute('let xs = [1]\nprint(xs[2])')
 
 if __name__ == "__main__": unittest.main()
