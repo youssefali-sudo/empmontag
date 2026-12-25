@@ -2,6 +2,7 @@ const $ = (id) => document.getElementById(id);
 const editor = $("editor");
 const consoleBox = $("console");
 let pyodide = null;
+let runtimePromise = null;
 let mediaItems = [];
 let activeVideo = null;
 let exportFrame = 0;
@@ -14,19 +15,31 @@ function setState(text, ready=false) {
 
 async function loadRuntime() {
   if (pyodide) return pyodide;
+  if (runtimePromise) return runtimePromise;
   setState("Loading runtime…");
-  if (typeof loadPyodide !== "function") throw new Error("Pyodide did not load. Check the connection and reload Studio.");
-  pyodide = await loadPyodide();
-  const root = "/home/pyodide/empmontag";
-  pyodide.FS.mkdirTree(root);
-  for (const file of ["__init__.py", "lexer.py", "parser.py", "interpreter.py"]) {
-    const response = await fetch("/empmontag/" + file, {cache:"no-store"});
-    if (!response.ok) throw new Error("Runtime file unavailable (" + response.status + "): " + file + ". Studio must be deployed from the repository root.");
-    pyodide.FS.writeFile(root + "/" + file, await response.text());
+  runtimePromise = (async () => {
+    if (typeof loadPyodide !== "function") throw new Error("Pyodide did not load. Check the connection and reload Studio.");
+    const runtime = await loadPyodide();
+    const root = "/home/pyodide/empmontag";
+    runtime.FS.mkdirTree(root);
+    for (const file of ["__init__.py", "lexer.py", "parser.py", "interpreter.py"]) {
+      const response = await fetch("/empmontag/" + file, {cache:"no-store"});
+      if (!response.ok) throw new Error("Runtime file unavailable (" + response.status + "): " + file + ". Reload Studio and try again.");
+      runtime.FS.writeFile(root + "/" + file, await response.text());
+    }
+    runtime.runPython("import sys; sys.path.insert(0, '/home/pyodide')");
+    pyodide = runtime;
+    setState("Runtime ready · on device", true);
+    return runtime;
+  })();
+  try {
+    return await runtimePromise;
+  } catch (error) {
+    pyodide = null;
+    runtimePromise = null;
+    setState("Runtime unavailable · retry");
+    throw error;
   }
-  pyodide.runPython("import sys; sys.path.insert(0, '/home/pyodide')");
-  setState("Runtime ready · on device", true);
-  return pyodide;
 }
 
 $("run-code").addEventListener("click", async () => {
@@ -46,7 +59,9 @@ _capture.getvalue()
     consoleBox.textContent = output || "(Program finished with no output.)";
     log("✓ Finished locally.");
   } catch (error) {
-    log("✕ " + (error.message || String(error)));
+    const detail = error && (error.message || error.stack) ? (error.message || error.stack) : String(error);
+    consoleBox.textContent = "✕ Empmontag execution failed\n" + detail;
+    consoleBox.scrollTop = consoleBox.scrollHeight;
     setState("Runtime error");
   } finally {
     $("run-code").disabled = false;
@@ -113,6 +128,12 @@ function renderMedia(files) {
       element.loading = "lazy";
       element.decoding = "async";
       element.src = item.url;
+      element.addEventListener("error", () => {
+        const error = document.createElement("small");
+        error.className = "media-error";
+        error.textContent = "This image format cannot be decoded by this browser. Try PNG, JPEG, GIF or WebP.";
+        card.append(error);
+      }, {once:true});
       element.addEventListener("load", () => {
         const dimensions = document.createElement("small");
         dimensions.className = "media-dimensions";
@@ -162,6 +183,19 @@ $("media-file").addEventListener("change", event => {
   renderMedia(Array.from(event.target.files || []));
   event.target.value = "";
 });
+const dropzone = document.querySelector(".dropzone");
+if (dropzone) {
+  dropzone.addEventListener("dragover", event => {
+    event.preventDefault();
+    dropzone.classList.add("is-dragging");
+  });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("is-dragging"));
+  dropzone.addEventListener("drop", event => {
+    event.preventDefault();
+    dropzone.classList.remove("is-dragging");
+    renderMedia(Array.from(event.dataTransfer?.files || []));
+  });
+}
 
 function waitForSeek(video, target) {
   return new Promise((resolve, reject) => {
