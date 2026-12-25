@@ -57,4 +57,4 @@ Open the [Empmontag Studio preview](studio/) to edit and run .emp programs in th
 
 ## Important scope note
 
-The first runtime is a reference interpreter for the documented core. It does not claim full compatibility with every future Empmontag feature. The Studio, native media pipeline, Android/desktop packaging, and stable public SDK are milestone-two work.
+The first runtime is a reference interpreter for the documented core. Preview 0.1 includes variables, constants, numbers, strings, booleans, arrays, indexing, arithmetic, comparisons, conditionals, while/for loops, functions, return, and starter built-ins. It does not claim full compatibility with every future Empmontag feature. The Studio, native media pipeline, Android/desktop packaging, and stable public SDK are milestone-two work.
