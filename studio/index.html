@@ -3,30 +3,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10131c">
-  <title>Empmontag Studio</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Empmontag Studio — a modern workspace for the Empmontag programming language.">
+  <title>Empmontag Studio — Build without limits</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./studio.css">
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="./"><span class="brand-mark">E</span><span>Empmontag <small>STUDIO</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="#overview">Overview</a><a href="#workspace">Workspace</a><a href="#media">Media lab</a></nav>
     <div class="top-actions">
       <span id="runtime-state" class="state"><i></i> Runtime not loaded</span>
       <button id="open-file" class="button ghost">Open .emp</button>
       <button id="save-file" class="button ghost">Save file</button>
-      <button id="run-code" class="button primary">▶ Run</button>
+      <button id="run-code" class="button primary">▶ Run code</button>
       <input id="source-file" type="file" accept=".emp,text/plain" hidden>
     </div>
   </header>
 
-  <main class="workspace">
-    <section class="editor-panel panel">
-      <div class="panel-heading">
-        <div><span class="eyebrow">WORKSPACE</span><h1>Code editor</h1></div>
-        <span class="file-pill">main.emp</span>
+  <main>
+    <section class="hero" id="overview">
+      <div class="hero-copy">
+        <span class="kicker"><i></i> THE EMPMONTAG DEVELOPER EXPERIENCE</span>
+        <h1>Ideas become<br><span>real things.</span></h1>
+        <p>One focused workspace to write, run and explore Empmontag. Build general-purpose programs, experiment with local media, and keep your work on your device.</p>
+        <div class="hero-actions"><a class="button primary hero-cta" href="#workspace">Start building <b>↗</b></a><a class="text-link" href="https://github.com/youssefali-sudo/empmontag" target="_blank" rel="noreferrer">Explore the language <span>↗</span></a></div>
+        <div class="hero-points"><span>✓ Local-first workflow</span><span>✓ Unicode & Arabic</span><span>✓ Open .emp projects</span></div>
       </div>
-      <textarea id="editor" spellcheck="false" aria-label="Empmontag source editor">let title = "Empmontag Studio"
+      <div class="hero-art" aria-label="Empmontag Studio workspace illustration">
+        <div class="art-glow"></div><div class="art-window">
+          <div class="window-bar"><span></span><span></span><span></span><i>empmontag / main.emp</i></div>
+          <div class="window-body"><div class="code-rail"><b>01</b><b>02</b><b>03</b><b>04</b><b>05</b><b>06</b></div><div class="code-lines"><i class="w70"></i><i class="w45"></i><i class="w82"></i><i class="w58"></i><i class="w74"></i><i class="w35"></i><i class="w65"></i><i class="w50"></i></div><div class="mini-output"><small>OUTPUT</small><strong>✓ Program finished</strong><span>Hello, Empmontag</span><span>42</span></div></div>
+        </div>
+        <div class="float-chip chip-one"><b>⌘</b> Build locally</div><div class="float-chip chip-two"><b>✳</b> Made for creators</div>
+      </div>
+    </section>
+
+    <section class="feature-strip" aria-label="Studio highlights"><div><b>01</b><span><strong>Write</strong><small>Clean .emp workspace</small></span></div><div><b>02</b><span><strong>Run</strong><small>Browser-based runtime</small></span></div><div><b>03</b><span><strong>Explore</strong><small>Local media experiments</small></span></div><div><b>04</b><span><strong>Keep control</strong><small>Your files stay yours</small></span></div></section>
+
+    <section class="showcase" aria-labelledby="showcase-title">
+      <div class="section-intro"><span class="kicker">A WORKSPACE FOR LEARNING & CREATING</span><h2 id="showcase-title">More than a code editor.</h2><p>Empmontag brings programming, digital learning and creative workflows into one approachable environment.</p></div>
+      <div class="showcase-grid">
+        <article class="show-card"><div class="show-visual visual-learning"><div class="screen-card"><span>EMP</span><i></i><i></i><b></b></div><div class="person-shape"></div><div class="seat-row"><i></i><i></i><i></i><i></i></div></div><div class="show-copy"><span>01 / LEARN</span><h3>Learn by building</h3><p>Turn concepts into small programs, test ideas, and understand how your code behaves.</p></div></article>
+        <article class="show-card"><div class="show-visual visual-ideas"><div class="book-shape"></div><div class="monitor-shape"><i></i><i></i><i></i></div><div class="idea-bulb">✦</div></div><div class="show-copy"><span>02 / CREATE</span><h3>Give ideas a place</h3><p>A calm, organized workspace designed to keep your attention on the work that matters.</p></div></article>
+        <article class="show-card"><div class="show-visual visual-media"><div class="media-orbit orbit-a"></div><div class="media-orbit orbit-b"></div><div class="media-laptop">▶<small>MEDIA LAB</small></div><div class="media-icons">♫　▧　▶</div></div><div class="show-copy"><span>03 / EXPLORE</span><h3>Programming meets media</h3><p>Preview local images, audio and video, with experimental browser-based export tools.</p></div></article>
+      </div>
+      <p class="showcase-note">Illustrative artwork for the Studio preview. Media tools are experimental and depend on browser capabilities.</p>
+    </section>
+
+    <section class="workspace-section" id="workspace">
+      <div class="workspace-heading"><div><span class="kicker">YOUR CREATIVE SPACE</span><h2>Build something now.</h2><p>Write a program, run it locally, and inspect the output.</p></div><span class="preview-pill">PREVIEW 0.2</span></div>
+      <div class="workspace">
+        <section class="editor-panel panel">
+          <div class="panel-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Code editor</h2></div><span class="file-pill">main.emp</span></div>
+          <textarea id="editor" spellcheck="false" aria-label="Empmontag source editor">let title = "Empmontag Studio"
 print("Welcome to " + title)
 print("مرحباً بالعالم")
 
@@ -36,35 +70,24 @@ fn add(a, b) {
 
 print("20 + 22 = " + str(add(20, 22)))
 </textarea>
-      <div class="editor-footer"><span>UTF-8 · .emp</span><span id="cursor-info">Local execution</span></div>
+          <div class="editor-footer"><span>UTF-8 · .emp</span><span id="cursor-info">Local execution</span></div>
+        </section>
+        <aside class="side-column">
+          <section class="panel console-panel"><div class="panel-heading compact"><div><span class="eyebrow">OUTPUT</span><h2>Console</h2></div><button id="clear-console" class="icon-button" title="Clear console">Clear</button></div><pre id="console" aria-live="polite">Empmontag Studio ready.
+Press Run to execute this file locally.</pre></section>
+          <section class="panel media-panel" id="media"><div class="panel-heading compact"><div><span class="eyebrow">LOCAL MEDIA</span><h2>Media lab</h2></div><span class="local-tag">ON DEVICE</span></div>
+            <p class="muted">Choose a file from your device. Preview and export happen in this browser; files are not uploaded.</p>
+            <label class="dropzone" for="media-file"><span class="plus">＋</span><strong>Choose image, audio or video</strong><small>MP4 · WebM · MOV · MP3 · WAV · PNG · JPG</small></label>
+            <input id="media-file" type="file" accept="video/*,audio/*,image/*" hidden>
+            <div id="media-preview" class="media-preview"><span>No media selected</span></div>
+            <div id="video-tools" class="video-tools" hidden><div class="time-fields"><label>Start (seconds)<input id="clip-start" type="number" min="0" step="0.1" value="0"></label><label>End (seconds)<input id="clip-end" type="number" min="0" step="0.1" value="5"></label></div><button id="export-clip" class="button primary wide">Export video clip (WebM)</button><small class="muted">Browser codec support varies. Audio is included only when the browser exposes its local audio track.</small></div>
+            <p id="media-status" class="media-status">Media stays on your device.</p>
+          </section>
+        </aside>
+      </div>
     </section>
-
-    <aside class="side-column">
-      <section class="panel console-panel">
-        <div class="panel-heading compact"><div><span class="eyebrow">OUTPUT</span><h2>Console</h2></div><button id="clear-console" class="icon-button" title="Clear console">Clear</button></div>
-        <pre id="console" aria-live="polite">Empmontag Studio ready.
-Press Run to execute this file locally.</pre>
-      </section>
-
-      <section class="panel media-panel">
-        <div class="panel-heading compact"><div><span class="eyebrow">LOCAL MEDIA</span><h2>Media lab</h2></div><span class="local-tag">ON DEVICE</span></div>
-        <p class="muted">Choose a file from your device. Preview and export happen in this browser; files are not uploaded.</p>
-        <label class="dropzone" for="media-file"><span class="plus">＋</span><strong>Choose image, audio or video</strong><small>MP4 · WebM · MOV* · MP3 · WAV · PNG · JPG</small></label>
-        <input id="media-file" type="file" accept="video/*,audio/*,image/*" hidden>
-        <div id="media-preview" class="media-preview"><span>No media selected</span></div>
-        <div id="video-tools" class="video-tools" hidden>
-          <div class="time-fields">
-            <label>Start (seconds)<input id="clip-start" type="number" min="0" step="0.1" value="0"></label>
-            <label>End (seconds)<input id="clip-end" type="number" min="0" step="0.1" value="5"></label>
-          </div>
-          <button id="export-clip" class="button primary wide">Export video clip (WebM)</button>
-          <small class="muted">Video-only canvas export; audio is included when the browser exposes its local audio track. Browser codec support varies.</small>
-        </div>
-        <p id="media-status" class="media-status">Media stays on your device.</p>
-      </section>
-    </aside>
   </main>
-  <footer>Empmontag 0.2 Studio Preview <span>Local-first · No server-side media processing</span></footer>
+  <footer><span>© 2026 Empmontag · An EMP project</span><span>Local-first · Built for curious minds</span><a href="https://github.com/youssefali-sudo/empmontag" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
   <script src="./studio.js"></script>
 </body>
 </html>
