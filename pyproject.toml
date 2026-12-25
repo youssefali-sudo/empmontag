@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "empmontag"
+version = "0.1.0"
+description = "Empmontag general-purpose programming language reference runtime"
+requires-python = ">=3.11"
+license = { text = "Proprietary - controlled by EMP" }
+authors = [{ name = "EMP" }]
+
+[project.scripts]
+emp = "empmontag.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["empmontag*"]
