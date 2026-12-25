@@ -5,7 +5,7 @@ let pyodide = null;
 let currentMediaUrl = null;
 let activeVideo = null;
 
-function log(text) { consoleBox.textContent += "\\n" + text; consoleBox.scrollTop = consoleBox.scrollHeight; }
+function log(text) { consoleBox.textContent += "\n" + text; consoleBox.scrollTop = consoleBox.scrollHeight; }
 function setState(text, ready=false) {
   $("runtime-state").textContent = text;
   $("runtime-state").classList.toggle("ready", ready);
