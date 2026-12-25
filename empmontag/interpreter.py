@@ -79,10 +79,12 @@ class Interpreter:
     def _range(self, *args):
         if not 1 <= len(args) <= 3 or any(isinstance(x, bool) or not isinstance(x, int) for x in args):
             raise RuntimeErrorEmp("range() expects 1 to 3 integer arguments")
-        try: result = list(range(*args))
+        try:
+            sequence = range(*args)
+            if len(sequence) > 100000: raise RuntimeErrorEmp("range() result exceeds 100000 items")
+            return list(sequence)
         except ValueError as exc: raise RuntimeErrorEmp(str(exc)) from exc
-        if len(result) > 100000: raise RuntimeErrorEmp("range() result exceeds 100000 items")
-        return result
+        except OverflowError as exc: raise RuntimeErrorEmp("range() result is too large") from exc
     def _append(self, array, value):
         if not isinstance(array, list): raise RuntimeErrorEmp("append() expects an array")
         array.append(value); return array
