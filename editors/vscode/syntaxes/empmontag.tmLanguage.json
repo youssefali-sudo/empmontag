@@ -1,0 +1,63 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Empmontag",
+  "scopeName": "source.emp",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#functions"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.emp",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.emp",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.emp",
+          "match": "\\\\\\\\[nrt\\\\\\\\\"']"
+        }
+      ],
+      "patterns2": []
+    },
+    "numbers": {
+      "name": "constant.numeric.emp",
+      "match": "\\b\\d+(?:\\.\\d+)?\\b"
+    },
+    "keywords": {
+      "name": "keyword.control.emp",
+      "match": "\\b(?:let|const|fn|return|if|else|while|for|in|and|or|not)\\b"
+    },
+    "constants": {
+      "name": "constant.language.emp",
+      "match": "\\b(?:true|false|null)\\b"
+    },
+    "functions": {
+      "name": "entity.name.function.emp",
+      "match": "\\b(?<=fn\\s)[\\p{L}_][\\p{L}\\p{N}_]*"
+    }
+  }
+}
