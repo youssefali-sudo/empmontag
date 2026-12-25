@@ -26,6 +26,39 @@ class RuntimeTests(unittest.TestCase):
         source = "let n = 0\nwhile n < 3 {\n print(n)\n n = n + 1\n}\nif n == 3 {\n print(true)\n}"
         self.assertEqual(self.execute(source), ["0", "1", "2", "true"])
 
+    def test_if_else_on_next_line(self):
+        source = 'if false {\n print("wrong")\n}\nelse {\n print("else works")\n}'
+        self.assertEqual(self.execute(source), ["else works"])
+
+    def test_full_studio_sample(self):
+        source = '''const language = "Empmontag"
+let الاسم = "يوسف"
+let الدرجات = [90, 85, 100, 75]
+fn average(values) {
+    let total = 0
+    for value in values {
+        total = total + value
+    }
+    return total / len(values)
+}
+let result = average(الدرجات)
+print("Welcome to " + language)
+print("Hello " + الاسم)
+print("عدد الدرجات:")
+print(len(الدرجات))
+print("المتوسط:")
+print(result)
+if result >= 90 {
+    print("Excellent!")
+} else {
+    print("Keep learning!")
+}
+print("Test completed successfully")'''
+        self.assertEqual(self.execute(source), [
+            "Welcome to Empmontag", "Hello يوسف", "عدد الدرجات:", "4",
+            "المتوسط:", "87.5", "Keep learning!", "Test completed successfully"
+        ])
+
     def test_arrays_and_indexing(self):
         self.assertEqual(self.execute('let xs = [4, 8, 12]\nprint(xs[1])\nprint(len(xs))'), ["8", "3"])
 

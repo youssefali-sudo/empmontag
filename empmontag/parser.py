@@ -41,7 +41,11 @@ class Parser:
         if self.match("IF"):
             cond, yes = self.expression(), self.block()
             no = None
-            if self.match("ELSE"): no = self.block() if self.check("{") else self.statement()
+            # Allow the else branch on the same line or the following line.
+            self.separators()
+            if self.match("ELSE"):
+                self.separators()
+                no = self.block() if self.check("{") else self.statement()
             return ("if", cond, yes, no)
         if self.match("WHILE"): return ("while", self.expression(), self.block())
         if self.match("FOR"):
