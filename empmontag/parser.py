@@ -44,6 +44,10 @@ class Parser:
             if self.match("ELSE"): no = self.block() if self.check("{") else self.statement()
             return ("if", cond, yes, no)
         if self.match("WHILE"): return ("while", self.expression(), self.block())
+        if self.match("FOR"):
+            name = self.expect("IDENT", "Expected loop variable").value
+            self.expect("IN", "Expected 'in' after loop variable")
+            return ("for", name, self.expression(), self.block())
         if self.check("{"): return self.block()
         expr = self.expression()
         if self.match("="):
@@ -86,6 +90,15 @@ class Parser:
         if self.match("NULL"): return ("literal", None)
         if self.match("-", "!", "NOT"):
             return ("unary", self.tokens[self.i-1].kind, self.expression(7))
+        if self.match("["):
+            items = []
+            if not self.check("]"):
+                items.append(self.expression())
+                while self.match(","):
+                    if self.check("]"): break
+                    items.append(self.expression())
+            self.expect("]")
+            return self.postfix(("array", items))
         if self.match("("):
             expr = self.expression(); self.expect(")")
             return self.postfix(expr)
@@ -94,13 +107,18 @@ class Parser:
         t = self.current()
         raise ParseError(f"Expected expression at {t.line}:{t.column}")
     def postfix(self, expr):
-        while self.match("("):
-            args = []
-            if not self.check(")"):
-                args.append(self.expression())
-                while self.match(","): args.append(self.expression())
-            self.expect(")")
-            expr = ("call", expr, args)
+        while True:
+            if self.match("("):
+                args = []
+                if not self.check(")"):
+                    args.append(self.expression())
+                    while self.match(","): args.append(self.expression())
+                self.expect(")")
+                expr = ("call", expr, args)
+            elif self.match("["):
+                index = self.expression(); self.expect("]")
+                expr = ("index", expr, index)
+            else: break
         return expr
 
 def parse(source): return Parser(source).parse()
