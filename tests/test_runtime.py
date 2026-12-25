@@ -28,5 +28,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(self.execute('let رسالة = "أهلاً"\nprint(رسالة)'), ["أهلاً"])
     def test_index_error(self):
         with self.assertRaises(RuntimeErrorEmp): self.execute('let xs = [1]\nprint(xs[2])')
+    def test_range_limit(self):
+        with self.assertRaises(RuntimeErrorEmp): self.execute('let xs = range(100001)')
 
 if __name__ == "__main__": unittest.main()
