@@ -39,7 +39,7 @@ _capture.getvalue()
     const smokeText = smoke.toString();
     smoke.destroy && smoke.destroy();
     const expected = ["Welcome to Empmontag Studio", "مرحباً بالعالم", "20 + 22 = 42"];
-    if (!expected.every((line, index) => smokeText.split("\\n")[index] === line)) {
+    if (!expected.every((line, index) => smokeText.split("\n")[index] === line)) {
       throw new Error("Empmontag runtime self-test failed. Expected: " + expected.join(" | ") + " · Received: " + smokeText);
     }
     pyodide = runtime;
