@@ -77,8 +77,8 @@ print("20 + 22 = " + str(add(20, 22)))
 Press Run to execute this file locally.</pre></section>
           <section class="panel media-panel" id="media"><div class="panel-heading compact"><div><span class="eyebrow">LOCAL MEDIA</span><h2>Media lab</h2></div><span class="local-tag">ON DEVICE</span></div>
             <p class="muted">Choose a file from your device. Preview and export happen in this browser; files are not uploaded.</p>
-            <label class="dropzone" for="media-file"><span class="plus">＋</span><strong>Choose image, audio or video</strong><small>MP4 · WebM · MOV · MP3 · WAV · PNG · JPG</small></label>
-            <input id="media-file" type="file" accept="video/*,audio/*,image/*" hidden>
+            <label class="dropzone" for="media-file"><span class="plus">＋</span><strong>Choose images, audio & videos</strong><small>Select multiple files · Original resolution preserved</small></label>
+            <input id="media-file" type="file" accept="video/*,audio/*,image/*" multiple hidden>
             <div id="media-preview" class="media-preview"><span>No media selected</span></div>
             <div id="video-tools" class="video-tools" hidden><div class="time-fields"><label>Start (seconds)<input id="clip-start" type="number" min="0" step="0.1" value="0"></label><label>End (seconds)<input id="clip-end" type="number" min="0" step="0.1" value="5"></label></div><button id="export-clip" class="button primary wide">Export video clip (WebM)</button><small class="muted">Browser codec support varies. Audio is included only when the browser exposes its local audio track.</small></div>
             <p id="media-status" class="media-status">Media stays on your device.</p>
