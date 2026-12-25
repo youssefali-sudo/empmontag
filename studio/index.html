@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>Empmontag Studio</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">E</span><span>Empmontag <small>STUDIO</small></span></a>
+    <div class="top-actions">
+      <span id="runtime-state" class="state"><i></i> Runtime not loaded</span>
+      <button id="open-file" class="button ghost">Open .emp</button>
+      <button id="save-file" class="button ghost">Save file</button>
+      <button id="run-code" class="button primary">▶ Run</button>
+      <input id="source-file" type="file" accept=".emp,text/plain" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="editor-panel panel">
+      <div class="panel-heading">
+        <div><span class="eyebrow">WORKSPACE</span><h1>Code editor</h1></div>
+        <span class="file-pill">main.emp</span>
+      </div>
+      <textarea id="editor" spellcheck="false" aria-label="Empmontag source editor">let title = "Empmontag Studio"
+print("Welcome to " + title)
+print("مرحباً بالعالم")
+
+fn add(a, b) {
+    return a + b
+}
+
+print("20 + 22 = " + str(add(20, 22)))
+</textarea>
+      <div class="editor-footer"><span>UTF-8 · .emp</span><span id="cursor-info">Local execution</span></div>
+    </section>
+
+    <aside class="side-column">
+      <section class="panel console-panel">
+        <div class="panel-heading compact"><div><span class="eyebrow">OUTPUT</span><h2>Console</h2></div><button id="clear-console" class="icon-button" title="Clear console">Clear</button></div>
+        <pre id="console" aria-live="polite">Empmontag Studio ready.
+Press Run to execute this file locally.</pre>
+      </section>
+
+      <section class="panel media-panel">
+        <div class="panel-heading compact"><div><span class="eyebrow">LOCAL MEDIA</span><h2>Media lab</h2></div><span class="local-tag">ON DEVICE</span></div>
+        <p class="muted">Choose a file from your device. Preview and export happen in this browser; files are not uploaded.</p>
+        <label class="dropzone" for="media-file"><span class="plus">＋</span><strong>Choose image, audio or video</strong><small>MP4 · WebM · MOV* · MP3 · WAV · PNG · JPG</small></label>
+        <input id="media-file" type="file" accept="video/*,audio/*,image/*" hidden>
+        <div id="media-preview" class="media-preview"><span>No media selected</span></div>
+        <div id="video-tools" class="video-tools" hidden>
+          <div class="time-fields">
+            <label>Start (seconds)<input id="clip-start" type="number" min="0" step="0.1" value="0"></label>
+            <label>End (seconds)<input id="clip-end" type="number" min="0" step="0.1" value="5"></label>
+          </div>
+          <button id="export-clip" class="button primary wide">Export video clip (WebM)</button>
+          <small class="muted">Video-only canvas export; audio is included when the browser exposes its local audio track. Browser codec support varies.</small>
+        </div>
+        <p id="media-status" class="media-status">Media stays on your device.</p>
+      </section>
+    </aside>
+  </main>
+  <footer>Empmontag 0.2 Studio Preview <span>Local-first · No server-side media processing</span></footer>
+  <script src="./studio.js"></script>
+</body>
+</html>

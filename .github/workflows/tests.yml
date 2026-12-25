@@ -16,6 +16,8 @@ jobs:
           python-version: "3.11"
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+      - name: Check Studio JavaScript syntax
+        run: node --check studio/studio.js
       - name: Run example programs
         run: |
           python -m empmontag run examples/hello.emp

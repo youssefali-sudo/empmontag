@@ -44,6 +44,10 @@ fn add(a, b) {
 print(add(20, 22))
 ```
 
+## Studio preview
+
+Open the [Empmontag Studio preview](studio/) to edit and run .emp programs in the browser and try local media preview/export. See [Studio notes](docs/STUDIO.md) for requirements and limitations.
+
 ## Documentation
 
 - [Language specification](docs/SPECIFICATION.md)
