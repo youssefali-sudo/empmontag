@@ -24,3 +24,8 @@ jobs:
           python -m empmontag run examples/functions.emp
           python -m empmontag run examples/control_flow.emp
           python -m empmontag run examples/collections.emp
+
+      - name: Verify CLI commands
+        run: |
+          python -m empmontag --version
+          python -m empmontag check examples/hello.emp
