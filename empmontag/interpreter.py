@@ -50,19 +50,42 @@ class NativeFunction:
 class Interpreter:
     def __init__(self, output=print):
         self.output, self.globals = output, Environment()
-        self.globals.define("print", NativeFunction("print", self._print))
-        self.globals.define("str", NativeFunction("str", lambda x: self.stringify(x)))
-        self.globals.define("len", NativeFunction("len", self._length))
+        builtins = {
+            "print": self._print, "str": lambda x: self.stringify(x),
+            "len": self._length, "type": self._type, "range": self._range,
+            "append": self._append, "abs": abs, "min": min, "max": max,
+            "int": int, "float": float
+        }
+        for name, fn in builtins.items(): self.globals.define(name, NativeFunction(name, fn), True)
     def stringify(self, value):
         if value is None: return "null"
         if value is True: return "true"
         if value is False: return "false"
+        if isinstance(value, list): return "[" + ", ".join(self.stringify(x) for x in value) + "]"
         return str(value)
     def _print(self, *values):
         self.output(" ".join(self.stringify(v) for v in values)); return None
     def _length(self, value):
-        if not isinstance(value, str): raise RuntimeErrorEmp("len() expects a string in 0.1")
+        if not isinstance(value, (str, list)): raise RuntimeErrorEmp("len() expects a string or array")
         return len(value)
+    def _type(self, value):
+        if value is None: return "null"
+        if isinstance(value, bool): return "boolean"
+        if isinstance(value, (int, float)): return "number"
+        if isinstance(value, str): return "string"
+        if isinstance(value, list): return "array"
+        if isinstance(value, Function): return "function"
+        return "native-function"
+    def _range(self, *args):
+        if not 1 <= len(args) <= 3 or any(isinstance(x, bool) or not isinstance(x, int) for x in args):
+            raise RuntimeErrorEmp("range() expects 1 to 3 integer arguments")
+        try: result = list(range(*args))
+        except ValueError as exc: raise RuntimeErrorEmp(str(exc)) from exc
+        if len(result) > 100000: raise RuntimeErrorEmp("range() result exceeds 100000 items")
+        return result
+    def _append(self, array, value):
+        if not isinstance(array, list): raise RuntimeErrorEmp("append() expects an array")
+        array.append(value); return array
     def execute(self, node, env=None):
         env = env or self.globals
         kind = node[0]
@@ -84,11 +107,25 @@ class Interpreter:
             while self.truthy(self.evaluate(node[1], env)):
                 self.execute(node[2], env); loops += 1
                 if loops > 1_000_000: raise RuntimeErrorEmp("Loop safety limit exceeded")
+        elif kind == "for":
+            iterable = self.evaluate(node[2], env)
+            if not isinstance(iterable, (list, str)): raise RuntimeErrorEmp("for loop expects an array or string")
+            if len(iterable) > 1_000_000: raise RuntimeErrorEmp("Loop safety limit exceeded")
+            for value in iterable:
+                scope = Environment(env); scope.define(node[1], value, True)
+                self.execute(node[3], scope)
         else: raise RuntimeErrorEmp(f"Unknown statement '{kind}'")
     def evaluate(self, node, env):
         kind = node[0]
         if kind == "literal": return node[1]
         if kind == "variable": return env.get(node[1])
+        if kind == "array": return [self.evaluate(item, env) for item in node[1]]
+        if kind == "index":
+            target, index = self.evaluate(node[1], env), self.evaluate(node[2], env)
+            if not isinstance(index, int) or isinstance(index, bool): raise RuntimeErrorEmp("Array index must be an integer")
+            if not isinstance(target, (list, str)): raise RuntimeErrorEmp("Only arrays and strings can be indexed")
+            try: return target[index]
+            except IndexError: raise RuntimeErrorEmp("Index out of range")
         if kind == "unary":
             value = self.evaluate(node[2], env)
             if node[1] == "-": return -self.number(value)
@@ -100,6 +137,7 @@ class Interpreter:
             right = self.evaluate(node[3], env)
             if op == "+":
                 if isinstance(left, str) or isinstance(right, str): return self.stringify(left) + self.stringify(right)
+                if isinstance(left, list) and isinstance(right, list): return left + right
                 return self.number(left) + self.number(right)
             if op == "-": return self.number(left) - self.number(right)
             if op == "*": return self.number(left) * self.number(right)
@@ -120,7 +158,7 @@ class Interpreter:
             args = [self.evaluate(arg, env) for arg in node[2]]
             if isinstance(callee, (Function, NativeFunction)):
                 try: return callee.call(self, args) if isinstance(callee, Function) else callee.function(*args)
-                except TypeError as exc: raise RuntimeErrorEmp(str(exc)) from exc
+                except (TypeError, ValueError) as exc: raise RuntimeErrorEmp(str(exc)) from exc
             raise RuntimeErrorEmp("Only functions can be called")
         raise RuntimeErrorEmp(f"Unknown expression '{kind}'")
     def number(self, value):
