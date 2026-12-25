@@ -1,0 +1,14 @@
+// Arrays, indexing, built-ins, and for loops
+let subjects = ["Physics", "Math", "English"]
+append(subjects, "Computer Science")
+
+print("Subjects: " + str(len(subjects)))
+print("First: " + subjects[0])
+
+for subject in subjects {
+    print(subject)
+}
+
+for number in range(1, 4) {
+    print(number * number)
+}
