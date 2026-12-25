@@ -1,0 +1,3 @@
+let name = "Empmontag"
+print("Hello from " + name)
+print("مرحباً بالعالم")
