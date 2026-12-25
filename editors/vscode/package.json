@@ -1,0 +1,42 @@
+{
+  "name": "empmontag-language",
+  "displayName": "Empmontag Language Support",
+  "description": "Syntax highlighting and editor basics for Empmontag .emp files.",
+  "version": "0.1.0",
+  "publisher": "emp",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "empmontag",
+        "aliases": [
+          "Empmontag",
+          "empmontag"
+        ],
+        "extensions": [
+          ".emp"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "empmontag",
+        "scopeName": "source.emp",
+        "path": "./syntaxes/empmontag.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "empmontag",
+        "path": "./snippets/empmontag.json"
+      }
+    ]
+  },
+  "license": "SEE LICENSE IN ../../LICENSE"
+}
