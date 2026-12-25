@@ -26,3 +26,6 @@ emp repl
 ```
 
 Do not upload this preview to a public package index until the project owner confirms the distribution license and package ownership. A successful build is not a production-readiness claim.
+
+
+The build workflow is also run for pull requests so packaging regressions are caught before merge.
