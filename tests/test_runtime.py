@@ -32,3 +32,7 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(RuntimeErrorEmp): self.execute('let xs = range(100001)')
 
 if __name__ == "__main__": unittest.main()
+
+    def test_cli_check_accepts_source(self):
+        from empmontag.parser import parse
+        self.assertEqual(parse('print("ok")')[0], "program")
