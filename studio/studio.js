@@ -27,7 +27,21 @@ async function loadRuntime() {
       if (!response.ok) throw new Error("Runtime file unavailable (" + response.status + "): " + file + ". Reload Studio and try again.");
       runtime.FS.writeFile(root + "/" + file, await response.text());
     }
-    runtime.runPython("import sys; sys.path.insert(0, '/home/pyodide')");
+    runtime.runPython("import sys, importlib; sys.path.insert(0, '/home/pyodide'); importlib.invalidate_caches()");
+    runtime.globals.set("__emp_smoke_source", 'let title = "Empmontag Studio"\nprint("Welcome to " + title)\nprint("مرحباً بالعالم")\n\nfn add(a, b) {\n    return a + b\n}\n\nprint("20 + 22 = " + str(add(20, 22)))');
+    const smoke = runtime.runPython(`
+import io
+from empmontag.interpreter import Interpreter
+_capture = io.StringIO()
+Interpreter(output=lambda line: _capture.write(str(line) + "\\n")).run(__emp_smoke_source)
+_capture.getvalue()
+`);
+    const smokeText = smoke.toString();
+    smoke.destroy && smoke.destroy();
+    const expected = ["Welcome to Empmontag Studio", "مرحباً بالعالم", "20 + 22 = 42"];
+    if (!expected.every((line, index) => smokeText.split("\\n")[index] === line)) {
+      throw new Error("Empmontag runtime self-test failed. Expected: " + expected.join(" | ") + " · Received: " + smokeText);
+    }
     pyodide = runtime;
     setState("Runtime ready · on device", true);
     return runtime;
@@ -49,14 +63,20 @@ $("run-code").addEventListener("click", async () => {
     const runtime = await loadRuntime();
     runtime.globals.set("__emp_source", editor.value);
     const output = runtime.runPython(`
-import io
+import io, traceback
 from empmontag.interpreter import Interpreter
 _capture = io.StringIO()
-_engine = Interpreter(output=lambda line: _capture.write(str(line) + "\\n"))
-_engine.run(__emp_source)
-_capture.getvalue()
+try:
+    _engine = Interpreter(output=lambda line: _capture.write(str(line) + "\\n"))
+    _engine.run(__emp_source)
+    _capture.getvalue()
+except BaseException:
+    "__EMP_ERROR__\\n" + traceback.format_exc()
 `);
-    consoleBox.textContent = output || "(Program finished with no output.)";
+    const outputText = output.toString();
+    output.destroy && output.destroy();
+    if (outputText.startsWith("__EMP_ERROR__")) throw new Error(outputText.slice("__EMP_ERROR__".length).trim());
+    consoleBox.textContent = outputText || "(Program finished with no output.)";
     log("✓ Finished locally.");
   } catch (error) {
     const detail = error && (error.message || error.stack) ? (error.message || error.stack) : String(error);
