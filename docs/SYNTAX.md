@@ -56,3 +56,31 @@ while i < 3 {
 // This is a comment
 let ready = true
 ~~~
+
+## Arrays and iteration
+
+~~~emp
+let values = [10, 20, 30]
+append(values, 40)
+print(values[0])
+print(len(values))
+
+for value in values {
+    print(value)
+}
+
+for index in range(0, 3) {
+    print(index)
+}
+~~~
+
+## Starter standard library
+
+~~~emp
+print(type("text"))
+print(abs(-12))
+print(min(3, 8, 2))
+print(max(3, 8, 2))
+print(float(5))
+print(int(5.8))
+~~~
