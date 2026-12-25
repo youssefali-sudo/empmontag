@@ -8,7 +8,7 @@ class Token:
     line: int
     column: int
 
-KEYWORDS = {"let", "const", "fn", "return", "if", "else", "while", "true", "false", "null", "and", "or", "not"}
+KEYWORDS = {"let", "const", "fn", "return", "if", "else", "while", "for", "in", "true", "false", "null", "and", "or", "not"}
 
 class LexError(Exception):
     pass
