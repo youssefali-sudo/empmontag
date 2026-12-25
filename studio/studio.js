@@ -79,6 +79,17 @@ function releaseMedia() {
   activeVideo = null;
   cancelAnimationFrame(exportFrame);
 }
+function mediaKind(file) {
+  const type = (file.type || "").toLowerCase();
+  if (type.startsWith("image/")) return "image";
+  if (type.startsWith("video/")) return "video";
+  if (type.startsWith("audio/")) return "audio";
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (["png","jpg","jpeg","gif","webp","bmp","svg","avif","ico","tif","tiff"].includes(ext)) return "image";
+  if (["mp4","m4v","webm","ogv","mov","mkv","avi","3gp","mpeg","mpg"].includes(ext)) return "video";
+  if (["mp3","wav","ogg","oga","m4a","aac","flac","opus"].includes(ext)) return "audio";
+  return "unknown";
+}
 function renderMedia(files) {
   releaseMedia();
   const preview = $("media-preview");
@@ -89,7 +100,8 @@ function renderMedia(files) {
     $("media-status").textContent = "Media stays on your device.";
     return;
   }
-  const supported = files.filter(file => file.type.startsWith("image/") || file.type.startsWith("video/") || file.type.startsWith("audio/"));
+  const supported = files.filter(file => mediaKind(file) !== "unknown");
+  const unsupported = files.length - supported.length;
   if (!supported.length) {
     preview.textContent = "No supported image, video or audio files were selected.";
     $("media-status").textContent = "Choose a supported media file.";
@@ -107,7 +119,8 @@ function renderMedia(files) {
     name.textContent = file.name;
     card.append(name);
     let element;
-    if (file.type.startsWith("image/")) {
+    const kind = mediaKind(file);
+    if (kind === "image") {
       element = document.createElement("img");
       element.alt = file.name;
       element.loading = "lazy";
@@ -116,16 +129,33 @@ function renderMedia(files) {
       element.addEventListener("load", () => {
         const dimensions = document.createElement("small");
         dimensions.className = "media-dimensions";
-        dimensions.textContent = element.naturalWidth + " × " + element.naturalHeight + " px";
+        dimensions.textContent = element.naturalWidth + " × " + element.naturalHeight + " px · Original resolution";
         card.append(dimensions);
       }, {once:true});
-    } else if (file.type.startsWith("video/")) {
+      element.addEventListener("error", () => {
+        const error = document.createElement("small");
+        error.className = "media-error";
+        error.textContent = "This image format is not supported by this browser.";
+        card.append(error);
+      }, {once:true});
+      const openOriginal = document.createElement("a");
+      openOriginal.className = "media-open-original";
+      openOriginal.href = item.url;
+      openOriginal.target = "_blank";
+      openOriginal.rel = "noreferrer";
+      openOriginal.textContent = "Open original image ↗";
+      card.append(openOriginal);
+    } else if (kind === "video") {
       element = document.createElement("video");
       element.src = item.url;
       element.controls = true;
       element.playsInline = true;
       element.preload = "metadata";
       element.addEventListener("loadedmetadata", () => {
+        activeVideo = element;
+        $("video-tools").hidden = false;
+        $("clip-start").value = "0";
+        $("clip-end").value = String(Math.min(5, element.duration || 5));
         const dimensions = document.createElement("small");
         dimensions.className = "media-dimensions";
         dimensions.textContent = (element.videoWidth || "—") + " × " + (element.videoHeight || "—") + " px · " + (Number.isFinite(element.duration) ? element.duration.toFixed(1) + " s" : "");
@@ -137,13 +167,24 @@ function renderMedia(files) {
         error.textContent = "This format/codec cannot be previewed by this browser.";
         card.append(error);
       }, {once:true});
-      element.addEventListener("play", () => {
+      const selectVideo = document.createElement("button");
+      selectVideo.type = "button";
+      selectVideo.className = "media-select-video";
+      selectVideo.textContent = "Use this video for clip export";
+      selectVideo.addEventListener("click", () => {
         for (const other of mediaItems) if (other.element !== element && other.element instanceof HTMLVideoElement) other.element.pause();
         activeVideo = element;
         $("video-tools").hidden = false;
         $("clip-start").value = "0";
         $("clip-end").value = String(Math.min(5, element.duration || 5));
+        $("media-status").textContent = "Selected " + file.name + " · " + (element.videoWidth || "—") + " × " + (element.videoHeight || "—") + " px.";
       });
+      element.addEventListener("play", () => {
+        for (const other of mediaItems) if (other.element !== element && other.element instanceof HTMLVideoElement) other.element.pause();
+        activeVideo = element;
+        $("video-tools").hidden = false;
+      });
+      card.append(selectVideo);
     } else {
       element = document.createElement("audio");
       element.src = item.url;
@@ -156,8 +197,19 @@ function renderMedia(files) {
   }
   preview.append(grid);
   const total = supported.reduce((sum, file) => sum + file.size, 0);
-  $("media-status").textContent = supported.length + " file(s) loaded locally · " + (total / 1048576).toFixed(2) + " MB total. Original files are not compressed or uploaded.";
+  $("media-status").textContent = supported.length + " file(s) loaded locally · " + (total / 1048576).toFixed(2) + " MB total. Original files are not compressed or uploaded." + (unsupported ? " " + unsupported + " unsupported file(s) skipped." : "");
 }
+const mediaDropzone = document.querySelector(".dropzone");
+mediaDropzone.addEventListener("dragover", event => {
+  event.preventDefault();
+  mediaDropzone.classList.add("drag-active");
+});
+mediaDropzone.addEventListener("dragleave", () => mediaDropzone.classList.remove("drag-active"));
+mediaDropzone.addEventListener("drop", event => {
+  event.preventDefault();
+  mediaDropzone.classList.remove("drag-active");
+  renderMedia(Array.from(event.dataTransfer?.files || []));
+});
 $("media-file").addEventListener("change", event => {
   renderMedia(Array.from(event.target.files || []));
   event.target.value = "";
