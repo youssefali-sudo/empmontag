@@ -33,7 +33,7 @@ async function loadRuntime() {
 import io
 from empmontag.interpreter import Interpreter
 _capture = io.StringIO()
-Interpreter(output=lambda line: _capture.write(str(line) + "\\n")).run(__emp_smoke_source)
+Interpreter(output=lambda line: _capture.write(str(line) + "\n")).run(__emp_smoke_source)
 _capture.getvalue()
 `);
     const smokeText = smoke.toString();
@@ -67,11 +67,11 @@ import io, traceback
 from empmontag.interpreter import Interpreter
 _capture = io.StringIO()
 try:
-    _engine = Interpreter(output=lambda line: _capture.write(str(line) + "\\n"))
+    _engine = Interpreter(output=lambda line: _capture.write(str(line) + "\n"))
     _engine.run(__emp_source)
     _capture.getvalue()
 except BaseException:
-    "__EMP_ERROR__\\n" + traceback.format_exc()
+    "__EMP_ERROR__\n" + traceback.format_exc()
 `);
     const outputText = output.toString();
     output.destroy && output.destroy();
